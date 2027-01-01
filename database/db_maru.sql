@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS ruangan (
   kode_ruangan VARCHAR(20) NOT NULL,
   nama_ruangan VARCHAR(100) NOT NULL,
   status ENUM('aktif', 'nonaktif') NOT NULL DEFAULT 'aktif',
+  deleted_at DATETIME NULL DEFAULT NULL,
   CONSTRAINT uq_ruangan_kode UNIQUE (kode_ruangan)
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4

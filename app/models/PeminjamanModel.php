@@ -96,19 +96,24 @@ class PeminjamanModel {
     }
 
     // (Opsional, buat fitur tambahan cek jadwal bentrok)
-    public function cekBentrok($id_ruangan, $tanggal, $jam_mulai, $jam_selesai) {
+    public function cekBentrok($id_ruangan, $tanggal, $jam_mulai, $jam_selesai, $exclude_id = null) {
         $sql = "SELECT * FROM peminjaman 
                 WHERE id_ruangan = :id_ruangan 
                 AND tanggal_pinjam = :tanggal 
                 AND status = 'aktif'
                 AND (jam_mulai < :jam_selesai AND jam_selesai > :jam_mulai)";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([
+        $params = [
             ':id_ruangan'  => $id_ruangan,
             ':tanggal'     => $tanggal,
             ':jam_selesai' => $jam_selesai,
             ':jam_mulai'   => $jam_mulai
-        ]);
+            ];
+            if ($exclude_id !== null) {
+                $sql .= " AND id_peminjaman != :exclude_id";
+                $params[':exclude_id'] = $exclude_id;
+                }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
         return $stmt->fetchAll();
     }
 }

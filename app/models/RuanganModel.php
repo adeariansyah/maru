@@ -15,7 +15,7 @@ class RuanganModel {
 
     // Ambil semua ruangan yang belum dihapus
     public function getAll() {
-        $sql = "SELECT * FROM ruangan WHERE deleted_at IS NULL";
+        $sql = "SELECT * FROM ruangan WHERE deleted_at IS NULL ORDER BY kode_ruangan ASC";
         return $this->db->query($sql)->fetchAll();
     }
 
@@ -35,7 +35,7 @@ class RuanganModel {
         return $stmt->execute([
             ':kode'   => $data['kode_ruangan'],
             ':nama'   => $data['nama_ruangan'],
-            ':status' => $data['status']
+            ':status' => $data['status'] ?? 'aktif'
         ]);
     }
 
@@ -55,8 +55,22 @@ class RuanganModel {
 
     // Soft delete: cuma isi deleted_at
     public function softDelete($id) {
-        $sql = "UPDATE ruangan SET deleted_at = NOW() WHERE id_ruangan = :id";
+        $sql = "UPDATE ruangan SET deleted_at = NOW() WHERE id_ruangan = :id AND deleted_at IS NULL";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([':id' => $id]);
+    }
+
+    // getAktif: untuk fitur ambil ruangan dengan status aktif saat tambah peminjaman
+    public function getAktif() {
+        $sql = "SELECT * FROM ruangan WHERE status='aktif' AND deleted_at IS NULL ORDER BY kode_ruangan ASC";
+        return $this->db->query($sql)->fetchAll();
+    }
+
+    // getByKode: untuk validasi kode ruangan duplikat sebelum tambah/update
+    public function getByKode($kode_ruangan) {
+        $sql = "SELECT * FROM ruangan WHERE kode_ruangan = :kode_ruangan LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':kode_ruangan' => $kode_ruangan]);
+        return $stmt->fetch();
     }
 }
